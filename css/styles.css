@@ -1837,3 +1837,13 @@ tr.asc-en li a { overflow-wrap: anywhere; font-size: 12.5px; }
 .sel-fecha-btn .sel-fecha-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fila-campos .sel-fecha { display: block; }
 .fila-campos .sel-fecha-btn { width: 100%; min-width: 0; }
+
+/* Reporte de bugs: respuestas rápidas, firma y foto de Discord */
+.foro-avatar.con-foto { overflow: hidden; background: var(--superficie-2); }
+.foro-avatar.con-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foro-rapidas { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px 4px 12px; font-size: 13px; border-bottom: 1px solid var(--borde); }
+.foro-firma { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.foro-firma select { width: auto; padding: 6px 10px; }
+.foro-responder-pie { flex-wrap: wrap; }
+.foro-firma span { white-space: nowrap; }
+.foro-firma select { max-width: 100%; min-width: 0; }

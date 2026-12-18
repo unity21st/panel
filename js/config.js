@@ -184,7 +184,7 @@ const ESPECIALIDADES_CAP = { asalto: 'Asalto', apoyo: 'Apoyo', recon: 'Recon' };
    Principal: élite o sargento en adelante (2). Oficialidad: subteniente en adelante (4). Comandancia: comandante en adelante (6). */
 // Puesta en marcha: herramientas que ya se pueden usar. Se remarcan en verde en el menú y la campanita muestra un aviso fijo.
 // Para sumar otra, agregar su id; para sacar el remarcado y el aviso, dejar la lista vacía: [].
-const SECCIONES_HABILITADAS = ['actividad', 'debrief', 'inactividad', 'nombres'];
+const SECCIONES_HABILITADAS = [];
 // Las que todavía no se deben usar: en rojo con "No usar de momento"
 const SECCIONES_NO_USAR = ['ascensos', 'bu'];
 const AVISO_HABILITADAS = 'De momento, solo utilizar las herramientas que están remarcadas de verde. Las marcadas en rojo no se deben usar por ahora.';

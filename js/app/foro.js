@@ -13,6 +13,10 @@ function haceCuanto(fecha) {
   if (s < 7 * 86400) { const d = Math.floor(s / 86400); return `hace ${d} día${d === 1 ? '' : 's'}`; }
   return new Date(fecha).toLocaleDateString('es-AR');
 }
+// El Administrador Web puede responder con firma institucional, y tiene respuestas rápidas
+const FIRMAS_FORO = { comandancia: 'Comandancia 21st', admin: 'Administrador Web' };
+const RESPUESTAS_FORO = ['Solucionado ✅', 'Rechazado ❌', 'En progreso 🕛'];
+const CLAVE_FIRMA_FORO = 'panel21.foroFirma';
 
 async function vistaForo(cont) {
   let [temas, perfiles, miembros] = await Promise.all([api.listarTemasForo(), api.listarPerfiles(), api.listarMiembros()]);
@@ -24,6 +28,13 @@ async function vistaForo(cont) {
     return m ? `${m.grado} ${m.nombre}` : p.nombre;
   };
   const inicial = uid => autor(uid).replace(/^[A-Z0-9]+\s/, '').charAt(0).toUpperCase() || '?';
+  const autorCom = c => FIRMAS_FORO[c.firma] || autor(c.autor);
+  // Foto: el logo de la 21st si firmó como Comandancia o Administrador Web; si no, la foto de Discord de la cuenta
+  const avatarCom = c => {
+    if (FIRMAS_FORO[c.firma]) return '<div class="foro-avatar con-foto"><img src="img/logo-21.png" alt=""></div>';
+    const foto = perfiles.find(x => x.id === c.autor)?.discord_avatar;
+    return fotoDiscordOk(foto) ? `<div class="foro-avatar con-foto"><img src="${esc(foto)}" alt=""></div>` : `<div class="foro-avatar">${esc(inicial(c.autor))}</div>`;
+  };
   const fechaLarga = f => new Date(f).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
   let actual = +(estado.params?.get('tema') || 0) || null;
   let comentarios = [];
@@ -91,9 +102,9 @@ async function vistaForo(cont) {
       <h3 class="foro-sub">Comentarios <span>${comentarios.length}</span></h3>
       <div class="foro-comentarios">${comentarios.length ? comentarios.map(c => `
         <article class="foro-com">
-          <div class="foro-avatar">${esc(inicial(c.autor))}</div>
+          ${avatarCom(c)}
           <div class="foro-com-cuerpo">
-            <div class="foro-com-cab"><strong>${esc(autor(c.autor))}</strong>
+            <div class="foro-com-cab"><strong>${esc(autorCom(c))}</strong>
               <span class="tenue" title="${fechaLarga(c.creado_en)}">${haceCuanto(c.creado_en)}${c.editado_en ? ' · editado' : ''}</span>
               <span class="espacio"></span>
               ${c.autor === estado.perfil.id ? `<button class="btn-link" data-editar-com="${c.id}">Editar</button>` : ''}
@@ -103,23 +114,32 @@ async function vistaForo(cont) {
           </div>
         </article>`).join('') : '<div class="tenue" style="padding:6px 0 4px">Sin comentarios todavía.</div>'}</div>
       ${esAdmin() ? `<form class="foro-responder" id="foro-responder">
-        <textarea name="texto" maxlength="5000" placeholder="Escribí un comentario…" required></textarea>
-        <div class="foro-responder-pie"><span class="tenue">Comentás como ${esc(autor(estado.perfil.id))}</span><button class="btn primario">Comentar</button></div>
+        <div class="foro-rapidas"><span class="tenue">Respuesta rápida:</span>${RESPUESTAS_FORO.map(r => `<button type="button" class="btn chico" data-rapida="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+        <textarea name="texto" maxlength="5000" placeholder="O escribí un comentario…"></textarea>
+        <div class="foro-responder-pie"><label class="foro-firma"><span class="tenue">Responder como</span>
+          <select name="firma" class="entrada"><option value="">${esc(autor(estado.perfil.id))}</option>${Object.entries(FIRMAS_FORO).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+          <button class="btn primario">Comentar</button></div>
       </form>` : '<p class="tenue" style="margin:10px 0 0">Solo el Administrador Web responde los reportes.</p>'}`;
 
     const f = $('#foro-responder');
     if (f) f.texto.onkeydown = ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); f.requestSubmit(); } };
-    if (f) f.onsubmit = async ev => {
-      ev.preventDefault();
-      const texto = f.texto.value.trim(); if (!texto) return;
-      const btn = $('button', f); btn.disabled = true;
+    if (f) {
+      try { f.firma.value = localStorage.getItem(CLAVE_FIRMA_FORO) || ''; } catch {}
+      if (![...f.firma.options].some(o => o.value === f.firma.value)) f.firma.value = '';
+      f.firma.onchange = () => { try { localStorage.setItem(CLAVE_FIRMA_FORO, f.firma.value); } catch {} };
+      $('.foro-rapidas', f).onclick = ev => { const b = ev.target.closest('[data-rapida]'); if (b) enviar(b.dataset.rapida); };
+      f.onsubmit = ev => { ev.preventDefault(); enviar(f.texto.value.trim()); };
+    }
+    async function enviar(texto) {
+      if (!texto) return aviso('Escribí un comentario o elegí una respuesta rápida.', 'error');
+      const botones = $$('button', f); botones.forEach(b => b.disabled = true);
       try {
-        comentarios.push(await api.guardarComentarioForo({ tema_id: t.id, texto }));
+        comentarios.push(await api.guardarComentarioForo({ tema_id: t.id, texto, firma: f.firma.value || null }));
         t.n_comentarios = comentarios.length; t.ultima_actividad = new Date().toISOString();
         pintarTema(); pintarLista();
         $('.foro-comentarios .foro-com:last-child')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      } catch (e) { fallo(e); btn.disabled = false; }
-    };
+      } catch (e) { fallo(e); botones.forEach(b => b.disabled = false); }
+    }
   }
 
   function formularioTema(t) {

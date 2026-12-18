@@ -12,7 +12,7 @@ const TIPOS_DEBRIEF = [
   { id: 'ent_esp', nombre: 'Capacitación élite',      titulo: r => `REGISTRO DE CAPACITACIÓN ${RAMAS_DEBRIEF[r].toUpperCase()}`, rama: true },
   { id: 'ent_bu',  nombre: 'Entrenamiento BU',        titulo: () => 'REGISTRO DE ENTRENAMIENTO BU' },
   { id: 'rol_pj',  nombre: 'Rol de PJ',               titulo: () => 'REGISTRO DE OPERATIVO' },
-  { id: 'mision',  nombre: 'Misión',                  titulo: () => 'REGISTRO DE MISIÓN' },
+  { id: 'mision',  nombre: 'Misión',                  titulo: () => 'REGISTRO DE MISIÓN', sinResponsables: true },
   { id: 'minirol', nombre: 'Minirol',                 titulo: () => 'REGISTRO DE MINIROL' },
 ];
 
@@ -56,7 +56,7 @@ async function vistaDebrief(cont) {
           <label class="campo"><span>Lugar</span><input name="lugar" maxlength="80" autocomplete="off"></label>
           <div class="campo"><span>Fecha</span><input name="fecha"></div>
         </div>
-        <div class="campo"><span>Responsables <small class="tenue">(entrenadores o realizadores; van con tag de Discord)</small></span>
+        <div class="campo" id="deb-campo-resp"><span>Responsables <small class="tenue">(entrenadores o realizadores; van con tag de Discord)</small></span>
           <div class="deb-resp"><span id="deb-chips" class="deb-chips"></span>
             <input id="deb-buscar" class="entrada" list="deb-miembros" placeholder="Agregar responsable…" autocomplete="off">
             <datalist id="deb-miembros">${activos.map(m => `<option value="${esc(etiqueta(m))}"></option>`).join('')}</datalist></div></div>
@@ -87,6 +87,7 @@ async function vistaDebrief(cont) {
   function pintarTipo() {
     $$('#deb-tipos [data-tipo]').forEach(x => { const on = x.dataset.tipo === tipo; x.classList.toggle('activo', on); x.setAttribute('aria-checked', on); });
     $('#deb-campo-rama').hidden = !TIPOS_DEBRIEF.find(t => t.id === tipo).rama;
+    $('#deb-campo-resp').hidden = !!TIPOS_DEBRIEF.find(t => t.id === tipo).sinResponsables;
   }
   $('#deb-tipos').onclick = ev => { const x = ev.target.closest('[data-tipo]'); if (!x) return; tipo = x.dataset.tipo; pintarTipo(); guardar(); desactualizar(); };
 
@@ -125,7 +126,7 @@ async function vistaDebrief(cont) {
   function texto() {
     const t = TIPOS_DEBRIEF.find(x => x.id === tipo), [a, m, d] = f.fecha.value.split('-');
     return ['```prolog', `${t.titulo(f.rama.value)} [${f.lugar.value.trim().replace(/\s+/g, ' ').toUpperCase()} | ${d}/${m}/${a}]`, '```',
-      `**__Responsables:__** ${resp.map(id => mencion(porId.get(id))).join(' ')}`,
+      ...(t.sinResponsables ? [] : [`**__Responsables:__** ${resp.map(id => mencion(porId.get(id))).join(' ')}`]),
       '**__Informe:__** ', '',
       '━━━━━━━━ Felicitaciones ━━━━━━━━', '', lista(f.felic.value), '',
       '━━━━━━━━ Observaciones ━━━━━━━━', '', lista(f.obs.value), '',
@@ -136,7 +137,7 @@ async function vistaDebrief(cont) {
     ev.preventDefault();
     const t = TIPOS_DEBRIEF.find(x => x.id === tipo);
     const falta = t.rama && !f.rama.value ? 'Elegí la rama.' : !f.lugar.value.trim() ? 'Poné el lugar.' : !f.fecha.value ? 'Poné la fecha.'
-      : !resp.length ? 'Agregá al menos un responsable.' : !renglones(f.part.value).length ? 'Poné los participantes.' : '';
+      : !t.sinResponsables && !resp.length ? 'Agregá al menos un responsable.' : !renglones(f.part.value).length ? 'Poné los participantes.' : '';
     if (falta) return aviso(falta, 'error');
     const txt = texto(), sal = $('#deb-salida');
     sal.value = txt; sal.hidden = false; $('#deb-canal').hidden = false;
