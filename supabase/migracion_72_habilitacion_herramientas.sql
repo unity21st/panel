@@ -45,3 +45,6 @@ create trigger anotar_log after insert or delete on public.herramientas_bloquead
 do $$ begin
   alter publication supabase_realtime add table public.herramientas_bloqueadas;
 exception when duplicate_object then null; end $$;
+
+-- v152: faltaba darle acceso a las cuentas del panel (las reglas de arriba deciden quién puede qué)
+grant select, insert, delete on public.herramientas_bloqueadas to authenticated;

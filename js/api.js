@@ -21,7 +21,7 @@ function crearApiSupabase() {
     if (/User already registered/i.test(m)) return new Error('Ya existe una cuenta con ese email.');
     if (/Password should be at least/i.test(m)) return new Error('La contraseña debe tener al menos 6 caracteres.');
     if (/row-level security/i.test(m)) return new Error('No tenés permiso para hacer esto.');
-    if (/bloqueada/i.test(m)) return new Error('La celda está bloqueada.');
+    if (/bloqueada/i.test(m) && !/herramientas_bloqueadas/i.test(m)) return new Error('La celda está bloqueada.');
     if (/miembros_iconico_unico/i.test(m)) return new Error('Ese nombre icónico ya lo tiene otro miembro.');
     if (/perfiles_miembro_unico/i.test(m)) return new Error('Ese miembro ya está vinculado a otra cuenta.');
     return new Error(m);
