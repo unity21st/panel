@@ -226,21 +226,19 @@ function mostrarEspera(perfil) {
   $('#pantalla-espera').hidden = false;
   const baja = perfil.estado === 'suspendida';
   const rechazada = perfil.estado === 'rechazada';
-  const discord = !baja && !rechazada && perfil.sinDiscord, vieja = discord && perfil.estado === 'aprobada';
+  const discord = !baja && !rechazada && perfil.sinDiscord;
   const datos = !baja && !discord && (perfil.estado === 'datos' || corrigiendoDatos);
   $('#espera-icono').textContent = rechazada || baja ? '✕' : discord ? '🔗' : datos ? '✎' : '⏳';
-  $('#espera-titulo').textContent = baja ? 'Tu cuenta está suspendida' : rechazada ? 'Cuenta no aprobada' : vieja ? 'Actualización del panel: vinculá tu Discord'
+  $('#espera-titulo').textContent = baja ? 'Tu cuenta está suspendida' : rechazada ? 'Cuenta no aprobada'
     : discord ? 'Vinculá tu Discord' : datos ? 'Completá tus datos de la legión' : 'Cuenta pendiente de aprobación';
-  $('#espera-texto').textContent = vieja
-    ? 'Ahora las cuentas se confirman con Discord. Para seguir usando el panel, vinculá tu cuenta de Discord. Cuando quede vinculada vas a entrar siempre con Discord, y tu mail y tu contraseña se borran del panel porque ya no hacen falta.'
-    : discord ? 'Para pedir acceso al panel, primero vinculá tu cuenta de Discord: así un administrador puede confirmar quién sos.'
+  $('#espera-texto').textContent = discord ? 'Para pedir acceso al panel, primero vinculá tu cuenta de Discord: así un administrador puede confirmar quién sos.'
     : baja
     ? 'El Administrador Web suspendió tu cuenta, así que por ahora no podés entrar al panel. Si creés que es un error, hablá con el Administrador Web.'
     : rechazada
     ? 'Un administrador no aprobó esta cuenta. Si creés que es un error, hablá con un administrador de la legión.'
     : datos ? 'Antes de pedir acceso al panel, declará tus datos in-game. Con esto un administrador te identifica y aprueba tu cuenta.'
     : 'Tus datos se enviaron. Un administrador tiene que aprobar tu cuenta y vincularla con tu nombre en la legión antes de que puedas entrar al panel. Esta pantalla se actualiza sola cuando te aprueben.';
-  $('#espera-cuenta').textContent = [perfil.nombre, perfil.discord_usuario ? '@' + perfil.discord_usuario : perfil.email].filter(Boolean).join(' · ');
+  $('#espera-cuenta').textContent = [perfil.nombre, perfil.discord_usuario ? '@' + perfil.discord_usuario : ''].filter(Boolean).join(' · ');
   $('#espera-discord').hidden = !discord;
   $('#btn-vincular-discord').onclick = async ev => {
     ev.currentTarget.disabled = true;
@@ -302,6 +300,7 @@ function iniciarAcceso() {
     $('#acceso-error').hidden = true; $('#acceso-info').hidden = true;
   });
 
+  // Solo en modo demo (cuentas locales de prueba): en el panel real se entra únicamente con Discord
   $('#form-acceso').onsubmit = async ev => {
     ev.preventDefault();
     const f = ev.target, btn = $('#btn-acceso');

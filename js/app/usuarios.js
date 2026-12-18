@@ -1,5 +1,5 @@
 /* Panel de control 21st — Usuarios y rangos */
-const cuentaTxt = p => p.discord_usuario ? '@' + p.discord_usuario : p.email || 'sin Discord';
+const cuentaTxt = p => p.discord_usuario ? '@' + p.discord_usuario : 'sin Discord';
 const fotoDiscordOk = u => /^https:\/\/cdn\.discordapp\.com\/[^'"\s<>]+$/.test(u || '');
 // Foto de Discord (o la inicial si no tiene)
 const avatarCuenta = (p, clase = 'chico') => fotoDiscordOk(p.discord_avatar)
@@ -25,7 +25,7 @@ const celdaCuenta = (p, yo = false) => `<div class="usr-cuenta">${avatarCuenta(p
   <strong>${esc(p.discord_nombre || p.nombre)}${yo ? ' <span class="etiqueta">vos</span>' : ''}</strong>
   ${p.discord_id
     ? `<small title="Discord ID ${esc(p.discord_id)}"><span class="usr-ok">✓</span> @${esc(p.discord_usuario)}</small>`
-    : `<small class="usr-sin-discord" title="${esc(p.email || '')} — la próxima vez que entre le va a pedir vincular su Discord">⚠ Falta vincular Discord</small>`}
+    : `<small class="usr-sin-discord" title="La próxima vez que entre le va a pedir vincular su Discord">⚠ Falta vincular Discord</small>`}
   </div></div>`;
 
 /* ============================================================ USUARIOS */
@@ -119,7 +119,6 @@ async function vistaUsuarios(cont) {
           <li>El <strong>rango web</strong> es automático: sale del rango militar y cambia solo cuando asciende. Si le fijás uno a mano, queda fijo; para volver a lo automático elegí "Automático".</li>
           <li>El <strong>rango militar</strong> que cambies acá es el de su ficha en Miembros de la legión.</li>
           <li><strong>Suspender</strong> le saca a la cuenta el acceso a todo el panel: al entrar le aparece que su cuenta está suspendida. Su miembro sigue en la legión y en las planillas. Con <strong>Reactivar</strong> vuelve a entrar como antes.</li>
-          <li>Las cuentas que dicen <strong>Falta vincular Discord</strong> son de antes del cambio: la próxima vez que entren, el panel les pide vincularlo y recién ahí se borra su mail.</li>
           <li>Borrar una cuenta solo le saca el acceso al panel: el miembro de la legión no se borra, queda sin cuenta.</li>
           ${soyAdmin ? '' : '<li>Como <strong>Mariscal</strong> podés aprobar, rechazar, vincular y cambiar rangos, pero no borrar ni suspender cuentas de Comandante para arriba, ni cambiar cuentas de Mariscal o Administrador Web (tampoco la tuya). Eso lo hace el Administrador Web.</li>'}
         </ul>
@@ -239,7 +238,7 @@ async function vistaUsuarios(cont) {
       <strong>${esc(p.discord_nombre || p.nombre)}</strong>
       ${p.discord_id
         ? `<small>@${esc(p.discord_usuario)}${conId ? ` · <span class="mono" title="Discord ID">${esc(p.discord_id)}</span>` : ''}</small><b class="chip-discord-ok">✓ Discord verificado</b>`
-        : `<small>${esc(p.email || '')}</small><b class="usr-sin-discord">⚠ Sin Discord vinculado</b>`}
+        : `<b class="usr-sin-discord">⚠ Sin Discord vinculado</b>`}
     </div>
     <span class="pend-fecha" title="${esc(fechaLarga(p.creado_en))}">Se registró ${haceCuanto(p.creado_en)}</span></div>`;
   const declarado = p => `<dl class="pend-decl">

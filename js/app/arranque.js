@@ -5,7 +5,6 @@ async function arrancar() {
   $$('[data-nombre-sitio]').forEach(e => e.textContent = NOMBRE_SITIO);
   $$('[data-demo]').forEach(e => e.hidden = !MODO_DEMO);
   $$('[data-no-demo]').forEach(e => e.hidden = MODO_DEMO || e.dataset.dpanel === 'registrar');
-  if (MODO_DEMO) $('#acceso-mail').open = true;
   errorDeDiscord();
   iniciarAcceso();
   $('#btn-salir').onclick = async () => {

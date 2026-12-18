@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=149">
+  <link rel="stylesheet" href="css/styles.css?v=150">
 </head>
 <body>
   <!-- ====================== PANTALLA DE ACCESO ====================== -->
@@ -21,7 +21,7 @@
       <div class="marca grande"><img class="marca-logo" src="img/logo-21.png" alt="Logo de la 21st"><span class="marca-texto" data-nombre-sitio></span></div>
       <p class="acceso-sub">Panel de gestión y registros de la legión</p>
 
-      <!-- Se entra (y se crea la cuenta) con Discord. El mail queda solo para las cuentas viejas que todavía no lo vincularon. -->
+      <!-- Se entra (y se crea la cuenta) solo con Discord. -->
       <div class="pestanas pestanas-discord" data-no-demo>
         <button class="pestana activa" data-dmodo="entrar">Iniciar sesión</button>
         <button class="pestana" data-dmodo="registrar">Registrarse</button>
@@ -39,9 +39,9 @@
         <button type="button" class="btn btn-discord ancho btn-entrar-discord"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Registrarme con Discord</button>
       </div>
 
-      <details class="acceso-mail" id="acceso-mail" data-dpanel="entrar">
-      <summary data-no-demo>¿Tenés una cuenta vieja con mail? Entrá acá</summary>
-      <div class="pestanas" data-demo hidden>
+      <!-- Solo modo demo (sin Supabase, datos en este navegador): cuentas locales de prueba -->
+      <div class="acceso-mail" id="acceso-mail" data-demo hidden>
+      <div class="pestanas">
         <button class="pestana activa" data-modo="entrar">Iniciar sesión</button>
         <button class="pestana" data-modo="registrar">Registrarse</button>
       </div>
@@ -63,7 +63,7 @@
         <p id="acceso-info" class="info" hidden></p>
         <button class="btn primario ancho" type="submit" id="btn-acceso">Entrar</button>
       </form>
-      </details>
+      </div>
 
 
       <p class="aviso-demo" data-demo hidden>
@@ -153,34 +153,34 @@
   <div id="avisos" class="avisos"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/config.js?v=149"></script>
-  <script src="js/api.js?v=149"></script>
-  <script src="js/app/base.js?v=149"></script>
-  <script src="js/app/tablas.js?v=149"></script>
-  <script src="js/app/inicio.js?v=149"></script>
-  <script src="js/app/planillas.js?v=149"></script>
-  <script src="js/app/bu_info.js?v=149"></script>
-  <script src="js/app/miembros.js?v=149"></script>
-  <script src="js/app/calendario.js?v=149"></script>
-  <script src="js/app/reglamento.js?v=149"></script>
-  <script src="js/app/actividad.js?v=149"></script>
-  <script src="js/app/perfil.js?v=149"></script>
-  <script src="js/app/foro.js?v=149"></script>
-  <script src="js/app/inactividad.js?v=149"></script>
-  <script src="js/app/anuncios_cmd.js?v=149"></script>
-  <script src="js/app/escalafon.js?v=149"></script>
-  <script src="js/app/revision.js?v=149"></script>
-  <script src="js/app/nombres.js?v=149"></script>
-  <script src="js/app/ascensos.js?v=149"></script>
-  <script src="js/app/ascensos_bu.js?v=149"></script>
-  <script src="js/app/ascensos_detalle.js?v=149"></script>
-  <script src="js/app/usuarios.js?v=149"></script>
-  <script src="js/app/orden.js?v=149"></script>
-  <script src="js/app/retrato.js?v=149"></script>
-  <script src="js/app/debrief.js?v=149"></script>
-  <script src="js/app/logs.js?v=149"></script>
-  <script src="js/app/admin.js?v=149"></script>
-  <script src="js/app/notificaciones.js?v=149"></script>
-  <script src="js/app/arranque.js?v=149"></script>
+  <script src="js/config.js?v=150"></script>
+  <script src="js/api.js?v=150"></script>
+  <script src="js/app/base.js?v=150"></script>
+  <script src="js/app/tablas.js?v=150"></script>
+  <script src="js/app/inicio.js?v=150"></script>
+  <script src="js/app/planillas.js?v=150"></script>
+  <script src="js/app/bu_info.js?v=150"></script>
+  <script src="js/app/miembros.js?v=150"></script>
+  <script src="js/app/calendario.js?v=150"></script>
+  <script src="js/app/reglamento.js?v=150"></script>
+  <script src="js/app/actividad.js?v=150"></script>
+  <script src="js/app/perfil.js?v=150"></script>
+  <script src="js/app/foro.js?v=150"></script>
+  <script src="js/app/inactividad.js?v=150"></script>
+  <script src="js/app/anuncios_cmd.js?v=150"></script>
+  <script src="js/app/escalafon.js?v=150"></script>
+  <script src="js/app/revision.js?v=150"></script>
+  <script src="js/app/nombres.js?v=150"></script>
+  <script src="js/app/ascensos.js?v=150"></script>
+  <script src="js/app/ascensos_bu.js?v=150"></script>
+  <script src="js/app/ascensos_detalle.js?v=150"></script>
+  <script src="js/app/usuarios.js?v=150"></script>
+  <script src="js/app/orden.js?v=150"></script>
+  <script src="js/app/retrato.js?v=150"></script>
+  <script src="js/app/debrief.js?v=150"></script>
+  <script src="js/app/logs.js?v=150"></script>
+  <script src="js/app/admin.js?v=150"></script>
+  <script src="js/app/notificaciones.js?v=150"></script>
+  <script src="js/app/arranque.js?v=150"></script>
 </body>
 </html>

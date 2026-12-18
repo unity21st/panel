@@ -35,8 +35,8 @@ function crearApiSupabase() {
     const p = ok(await sb.from('perfiles').select('*').eq('id', user.id).maybeSingle());
     // Cuenta suspendida por el Administrador Web: no entra al panel (al Administrador Web nunca se lo suspende)
     if (p && p.suspendida && p.rango < 8) p.estado = 'suspendida';
-    let r = p || { id: user.id, nombre: user.email, email: user.email, rango: 1, estado: 'pendiente' };
-    // Si ya autorizó Discord pero el perfil todavía no lo tiene, se guarda (y recién ahí se borra el mail)
+    let r = p || { id: user.id, nombre: 'Cuenta nueva', rango: 1, estado: 'pendiente' };
+    // Si ya autorizó Discord pero el perfil todavía no lo tiene, se guarda
     if (p && !p.discord_id) {
       const { data } = await sb.auth.getUser();
       if ((data?.user?.identities || []).some(i => i.provider === 'discord')) r = { ...ok(await sb.rpc('vincular_discord')) };
@@ -46,19 +46,12 @@ function crearApiSupabase() {
   }
 
   return {
-    // Discord: entrar o crear la cuenta, y vincularlo a una cuenta vieja con mail (las dos van a Discord y vuelven al panel)
+    // Discord: entrar o crear la cuenta (va a Discord y vuelve al panel)
     // prompt=none: si ya autorizaste el panel en Discord, no vuelve a pedir permiso (la primera vez sí)
     async entrarConDiscord() { ok(await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: urlPanel(), scopes: 'identify email', queryParams: { prompt: 'none' } } })); },
     async vincularDiscord() { ok(await sb.auth.linkIdentity({ provider: 'discord', options: { redirectTo: urlPanel(), scopes: 'identify email', queryParams: { prompt: 'none' } } })); },
-    async entrar(email, pass) {
-      const d = ok(await sb.auth.signInWithPassword({ email, password: pass }));
-      return perfilDe(d.user);
-    },
     async salir() { await sb.auth.signOut(); },
     async salirDeTodos() { ok(await sb.auth.signOut({ scope: 'global' })); },
-    // Cambio de contraseña con un código que llega al mail de la cuenta
-    async enviarCodigoSeguridad() { ok(await sb.auth.reauthenticate()); },
-    async cambiarContrasena(pass, codigo) { ok(await sb.auth.updateUser({ password: pass, nonce: codigo })); },
     async sesionActual() {
       const { data } = await sb.auth.getSession();
       return data.session ? perfilDe(data.session.user) : null;

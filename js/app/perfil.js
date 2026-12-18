@@ -66,7 +66,7 @@ function antiguedad(desde) {
 
 /* Configuración de la propia cuenta: modelo del escalafón, datos de la cuenta y seguridad */
 function abrirConfigPerfil(m) {
-  const p = estado.perfil, mail = p.email || '';
+  const p = estado.perfil;
   const fila = (t, v) => `<div class="config-fila"><span>${t}</span><strong>${v}</strong></div>`;
   abrirModal('Configuración', `
     <div class="config-pestanas" role="tablist">
@@ -79,7 +79,7 @@ function abrirConfigPerfil(m) {
       <div class="modelo-opciones" id="modelo-opciones" data-listo="1"></div>
     </section>
     <section class="config-panel" data-panel="cuenta" hidden>
-      ${p.discord_id ? fila('Discord', chipDiscord(p)) : fila('Mail', esc(mail))}
+      ${fila('Discord', chipDiscord(p))}
       ${fila('Usuario', esc(p.nombre || ''))}
       ${fila('Rango en la web', esc(nombreRango(p.rango)))}
       ${fila('Miembro vinculado', `${esc(m.grado)} ${esc(m.nombre)}`)}
@@ -87,17 +87,6 @@ function abrirConfigPerfil(m) {
       <p class="config-ayuda">Para cambiar el Discord o el miembro vinculado, pedíselo a un administrador.</p>
     </section>
     <section class="config-panel" data-panel="seguridad" hidden>
-      <div class="config-bloque" ${mail ? '' : 'hidden'}>
-        <h4>Cambiar contraseña</h4>
-        <p class="config-ayuda">Para confirmar que sos vos, te mandamos un código a <strong>${esc(mail)}</strong>.</p>
-        <button type="button" class="btn primario" id="btn-enviar-codigo">Enviar código al mail</button>
-        <form id="form-pass" hidden>
-          <label class="campo"><span>Código que te llegó al mail</span><input name="codigo" class="mono" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
-          <label class="campo"><span>Contraseña nueva <small class="tenue">(mínimo 8 caracteres)</small></span><input name="pass" type="password" minlength="8" autocomplete="new-password" required></label>
-          <label class="campo"><span>Repetí la contraseña nueva</span><input name="pass2" type="password" minlength="8" autocomplete="new-password" required></label>
-          <div class="modal-pie"><button type="button" class="btn izq" id="btn-reenviar">Reenviar código</button><button class="btn primario">Guardar contraseña</button></div>
-        </form>
-      </div>
       <div class="config-bloque">
         <h4>Sesiones abiertas</h4>
         <p class="config-ayuda">Cierra tu sesión en todas las computadoras y celulares donde entraste, incluida esta. Útil si entraste desde una PC que no es tuya.</p>
@@ -110,23 +99,6 @@ function abrirConfigPerfil(m) {
       const b = ev.target.closest('[data-pest]'); if (!b) return;
       $$('[data-pest]', c).forEach(x => x.classList.toggle('activa', x === b));
       $$('[data-panel]', c).forEach(x => { x.hidden = x.dataset.panel !== b.dataset.pest; });
-    };
-    const f = $('#form-pass', c);
-    async function enviar(b) {
-      b.disabled = true;
-      try { await api.enviarCodigoSeguridad(); f.hidden = false; $('#btn-enviar-codigo', c).hidden = true; f.codigo.focus(); aviso(`Te mandamos un código a ${mail}. Revisá también spam.`); }
-      catch (e) { fallo(e); }
-      finally { b.disabled = false; }
-    }
-    $('#btn-enviar-codigo', c).onclick = ev => enviar(ev.currentTarget);
-    $('#btn-reenviar', c).onclick = ev => enviar(ev.currentTarget);
-    f.onsubmit = async ev => {
-      ev.preventDefault();
-      if (f.pass.value !== f.pass2.value) return aviso('Las dos contraseñas no coinciden.', 'error');
-      const b = $('button.primario', f); b.disabled = true;
-      try { await api.cambiarContrasena(f.pass.value, f.codigo.value.trim()); cerrarModal(); aviso('Contraseña cambiada.'); }
-      catch (e) { fallo(e); }
-      finally { b.disabled = false; }
     };
     $('#btn-salir-todos', c).onclick = async () => {
       if (!await confirmar('Cerrar sesión en todos lados', 'Se va a cerrar tu sesión en todos los dispositivos, incluido este. Después tenés que volver a entrar con Discord.', 'Cerrar sesión')) return;
