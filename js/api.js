@@ -69,6 +69,11 @@ function crearApiSupabase() {
       return Object.fromEntries(filas.map(f => [f.clave, f.valor]));
     },
     async guardarAjuste(clave, valor) { ok(await sb.from('ajustes').update({ valor }).eq('clave', clave)); },
+    async listarBloqueadas() { return ok(await sb.from('herramientas_bloqueadas').select('*')); },
+    async bloquearHerramienta(id, bloquear) {
+      if (bloquear) ok(await sb.from('herramientas_bloqueadas').insert({ id }));
+      else ok(await sb.from('herramientas_bloqueadas').delete().eq('id', id));
+    },
 
     async listarMiembros() { return ok(await sb.from('miembros').select('*').order('nombre')); },
     // Soldados y cabos (no son de la Legión): solo para planillas como Actividad BU y Herramienta de ascensos
@@ -424,6 +429,11 @@ function crearApiDemo() {
 
     async obtenerAjustes() { return { ...leer().ajustes }; },
     async guardarAjuste(clave, valor) { const db = leer(); exigirAdmin(db); db.ajustes[clave] = valor; escribir(db); },
+    async listarBloqueadas() { const db = leer(); return (db.bloqueadas || ['bu', 'ascensos']).map(id => ({ id })); },
+    async bloquearHerramienta(id, bloquear) {
+      const db = leer(); const l = new Set(db.bloqueadas || ['bu', 'ascensos']);
+      bloquear ? l.add(id) : l.delete(id); db.bloqueadas = [...l]; escribir(db);
+    },
 
     async listarMiembros() { return leer().miembros.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)); },
     async listarTropas() { return (leer().tropas || []).slice().sort((a, b) => a.nombre.localeCompare(b.nombre)); },

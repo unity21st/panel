@@ -1847,3 +1847,33 @@ tr.asc-en li a { overflow-wrap: anywhere; font-size: 12.5px; }
 /* Panel de administrador */
 .admin-cab { margin-bottom: 12px; }
 .admin-pestanas { margin-bottom: 16px; }
+
+/* ===== v151: Habilitación de herramientas (bloqueadas en rojo con candado) ===== */
+.menu-item.bloqueada { position: relative; color: #fecaca; box-shadow: inset 0 0 0 1px rgba(239, 68, 68, .5);
+  background: linear-gradient(90deg, rgba(239, 68, 68, .14), rgba(239, 68, 68, .03)); }
+.menu-item.bloqueada .menu-icono { color: #f87171; }
+.menu-item.bloqueada:hover { color: #fff; background: linear-gradient(90deg, rgba(239, 68, 68, .24), rgba(239, 68, 68, .06)); }
+.menu-item.bloqueada.activo { box-shadow: inset 3px 0 0 #ef4444, inset 0 0 0 1px rgba(239, 68, 68, .6); }
+.menu-item.bloqueada + .menu-item, .menu-item + .menu-item.bloqueada { margin-top: 3px; }
+.menu-candado { width: 14px; height: 14px; flex: none; margin-left: auto; fill: none; stroke: #f87171; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.herr-bloqueada { text-align: center; }
+.herr-bloqueada .menu-candado { width: 40px; height: 40px; margin: 0 auto 8px; display: block; }
+.herr-ayuda { margin: 0 0 14px; }
+.herr-lista { display: flex; flex-direction: column; gap: 8px; }
+.herr-fila { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--borde-fuerte); border-radius: 10px; background: rgba(255, 255, 255, .02); }
+.herr-fila.bloq { border-color: rgba(239, 68, 68, .5); background: linear-gradient(90deg, rgba(239, 68, 68, .12), rgba(239, 68, 68, .02)); }
+.herr-icono { display: flex; width: 20px; color: var(--texto-2); }
+.herr-icono svg { width: 18px; height: 18px; }
+.herr-fila.bloq .herr-icono { color: #f87171; }
+.herr-txt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.herr-txt .menu-candado { margin-left: 0; }
+.herr-txt small { flex-basis: 100%; color: var(--texto-2); font-size: 12px; }
+.herr-estado { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #4ade80; }
+.herr-fila.bloq .herr-estado { color: #f87171; }
+.herr-switch { position: relative; width: 40px; height: 22px; flex: none; cursor: pointer; }
+.herr-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.herr-switch span { position: absolute; inset: 0; border-radius: 999px; background: #7f1d1d; transition: background .15s; pointer-events: none; }
+.herr-switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.herr-switch input:checked + span { background: #16a34a; }
+.herr-switch input:checked + span::after { transform: translateX(18px); }
+.herr-switch input:disabled + span { opacity: .5; }

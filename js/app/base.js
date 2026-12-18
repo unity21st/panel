@@ -109,6 +109,14 @@ function selectorFecha(input, { min, max } = {}) {
 }
 const esAdmin = () => (estado.perfil?.rango ?? 0) >= RANGO_ADMIN;
 const miRango = () => estado.perfil?.rango ?? 0;
+// Habilitación de herramientas: bloqueada para todos menos Mariscal y Administrador Web
+const herramientaBloqueada = id => !!estado.bloqueadas?.has(id);
+const sinPermisoBloqueada = id => herramientaBloqueada(id) && miRango() < RANGO_USA_BLOQUEADAS;
+async function cargarBloqueadas() {
+  try { estado.bloqueadas = new Set((await api.listarBloqueadas()).map(x => x.id)); }
+  catch (e) { estado.bloqueadas = estado.bloqueadas || new Set(); fallo(e); }
+}
+const CANDADO = '<svg class="menu-candado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const soyElite = () => !!ELITES[estado.miembro?.elite];
 // Planillas de actividad: solo el Administrador Web las edita a mano (se llenan con lo que se registra). El resto de las secciones, comandante en adelante
 const puedeEditarSeccion = id => esAdmin() || (!CATEGORIAS[id] && miRango() >= 6);
@@ -346,6 +354,7 @@ async function entrarApp(perfil) {
   if (perfil.sinDiscord || (perfil.estado && perfil.estado !== 'aprobada')) return mostrarEspera(perfil);
   estado.perfil = perfil;
   try { estado.ajustes = await api.obtenerAjustes(); } catch (e) { fallo(e); }
+  await cargarBloqueadas();
   $('#pantalla-acceso').hidden = true;
   $('#app').hidden = false;
   $('#usuario-nombre').textContent = perfil.nombre;
@@ -364,6 +373,14 @@ async function entrarApp(perfil) {
   navegar();
   actualizarPendientes();
   if ((esAdmin() || miRango() >= 7) && !estado.subPendientes && !MODO_DEMO) estado.subPendientes = api.suscribir('perfiles', () => actualizarPendientes());
+  // Si un Mariscal o el Administrador Web bloquea o desbloquea algo, el menú se actualiza al momento
+  if (!estado.subBloqueadas) estado.subBloqueadas = api.suscribir('herramientas_bloqueadas', async () => {
+    const antes = sinPermisoBloqueada(estado.seccion);
+    await cargarBloqueadas(); if (!estado.perfil) return;
+    pintarMenu();
+    $$('.menu-item').forEach(a => a.classList.toggle('activo', a.dataset.id === (SECCIONES.find(s => s.id === estado.seccion)?.padre || estado.seccion)));
+    if (antes !== sinPermisoBloqueada(estado.seccion)) navegar();
+  });
 }
 
 async function actualizarPendientes() {
@@ -409,8 +426,9 @@ function pintarMenu() {
   let html = '', grupo = null;
   for (const s of seccionesVisibles().filter(s => s.enMenu !== false)) {
     if (s.grupo !== grupo) { grupo = s.grupo; if (grupo) html += `<div class="menu-grupo">${esc(grupo)}</div>`; }
-    const hab = SECCIONES_HABILITADAS.includes(s.id), noUsar = SECCIONES_NO_USAR.includes(s.id);
-    html += `<a class="menu-item${hab ? ' habilitada' : ''}${noUsar ? ' no-usar' : ''}" href="#/${s.id}" data-id="${s.id}"${hab ? ' title="Ya se puede usar"' : noUsar ? ' title="No usar de momento"' : ''}><span class="menu-icono">${iconoMenu(s.id, s.icono)}</span>${esc(s.titulo)}${noUsar ? '<span class="menu-no-usar">No usar de momento</span>' : ''}</a>`;
+    const hab = SECCIONES_HABILITADAS.includes(s.id), bloq = herramientaBloqueada(s.id);
+    const titulo = bloq ? (miRango() >= RANGO_USA_BLOQUEADAS ? 'Bloqueada: solo la pueden usar Mariscales y el Administrador Web' : 'Herramienta bloqueada') : hab ? 'Ya se puede usar' : '';
+    html += `<a class="menu-item${hab ? ' habilitada' : ''}${bloq ? ' bloqueada' : ''}" href="#/${s.id}" data-id="${s.id}"${titulo ? ` title="${titulo}"` : ''}><span class="menu-icono">${iconoMenu(s.id, s.icono)}</span>${esc(s.titulo)}${bloq ? CANDADO : ''}</a>`;
   }
   $('#menu').innerHTML = html;
 }
@@ -434,6 +452,13 @@ function navegar() {
   $('#titulo-seccion').textContent = sec.titulo;
   document.title = `${sec.titulo} · ${NOMBRE_SITIO}`;
   $('#app').classList.remove('menu-abierto');
+  if (sinPermisoBloqueada(sec.id)) {
+    $('#btn-ordenar').hidden = true;
+    $('#contenido').innerHTML = `<div class="vista"><div class="sin-acceso tarjeta herr-bloqueada">${CANDADO}<h2>Herramienta bloqueada</h2>
+      <p>${esc(sec.titulo)} todavía no está habilitada para su uso.</p>
+      <p class="tenue">Cuando la Comandancia la habilite, vas a poder entrar desde el menú.</p></div></div>`;
+    return;
+  }
   const ordenable = esAdmin() && SECCIONES_ORDENABLES.includes(sec.id);
   $('#btn-ordenar').hidden = !ordenable;
   document.body.classList.toggle('ordenando', ordenable && estado.ordenando);
@@ -447,7 +472,7 @@ function navegar() {
   zona.replaceChildren(cont);
   zona.scrollTop = 0;
 
-  const vistas = { inicio: vistaInicio, actividad: vistaActividad, perfil: vistaPerfil, reglamento: vistaReglamento, calendario: vistaCalendario, miembros: vistaMiembros, usuarios: c => vistaPanelAdmin(c, 'usuarios'), admin: c => vistaPanelAdmin(c), foro: vistaForo, inactividad: vistaInactividad, inactividades: vistaInactividadesCmd, ascensos: vistaAscensos, revision: vistaRevision, nombres: vistaNombres, escalafon: vistaEscalafon, anuncios: vistaAnuncios, debrief: vistaDebrief, anuncios_cmd: vistaAnunciosCmd, logs: c => vistaPanelAdmin(c, 'logs') };
+  const vistas = { inicio: vistaInicio, actividad: vistaActividad, perfil: vistaPerfil, reglamento: vistaReglamento, calendario: vistaCalendario, miembros: vistaMiembros, usuarios: c => vistaPanelAdmin(c, 'usuarios'), admin: c => vistaPanelAdmin(c), foro: vistaForo, inactividad: vistaInactividad, inactividades: vistaInactividadesCmd, ascensos: vistaAscensos, revision: vistaRevision, nombres: vistaNombres, escalafon: vistaEscalafon, anuncios: vistaAnuncios, debrief: vistaDebrief, anuncios_cmd: vistaAnunciosCmd, logs: c => vistaPanelAdmin(c, 'logs'), herramientas: c => vistaPanelAdmin(c, 'herramientas') };
   const vista = CATEGORIAS[sec.id] ? () => vistaRegistro(sec.id, cont) : vistas[sec.id];
   Promise.resolve(vista(cont)).catch(e => {
     if (!cont.isConnected) return;   // era una página que ya se dejó: su error no importa

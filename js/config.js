@@ -185,8 +185,10 @@ const ESPECIALIDADES_CAP = { asalto: 'Asalto', apoyo: 'Apoyo', recon: 'Recon' };
 // Puesta en marcha: herramientas que ya se pueden usar. Se remarcan en verde en el menú y la campanita muestra un aviso fijo.
 // Para sumar otra, agregar su id; para sacar el remarcado y el aviso, dejar la lista vacía: [].
 const SECCIONES_HABILITADAS = [];
-// Las que todavía no se deben usar: en rojo con "No usar de momento"
-const SECCIONES_NO_USAR = ['ascensos', 'bu'];
+// Herramientas que el Panel de administrador > Habilitación de herramientas puede bloquear.
+// Bloqueada = en rojo con un candado; de Comandante para abajo no se puede entrar. Mariscal y Administrador Web sí.
+const HERRAMIENTAS_BLOQUEABLES = ['calendario', 'debrief', 'actividad', 'inactividad', 'bu', 'ascensos', 'nombres', 'anuncios_cmd'];
+const RANGO_USA_BLOQUEADAS = 7;
 const AVISO_HABILITADAS = 'De momento, solo utilizar las herramientas que están remarcadas de verde. Las marcadas en rojo no se deben usar por ahora.';
 
 const SECCIONES = [
@@ -215,4 +217,5 @@ const SECCIONES = [
   // Pestañas del Panel de administrador (no van sueltas en el menú)
   { id: 'usuarios',     titulo: 'Panel de administrador · Usuarios y rangos', icono: '⚙', grupo: 'Comandancia', rangoMinimo: 7, enMenu: false, padre: 'admin' },
   { id: 'logs',         titulo: 'Panel de administrador · Logs',     icono: '☷', grupo: 'Comandancia',  rangoMinimo: 7, enMenu: false, padre: 'admin' },
+  { id: 'herramientas', titulo: 'Panel de administrador · Habilitación de herramientas', icono: '⚙', grupo: 'Comandancia', rangoMinimo: 7, enMenu: false, padre: 'admin' },
 ];
