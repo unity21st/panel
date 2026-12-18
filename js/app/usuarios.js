@@ -30,7 +30,11 @@ const celdaCuenta = (p, yo = false) => `<div class="usr-cuenta">${avatarCuenta(p
 
 /* ============================================================ USUARIOS */
 async function vistaUsuarios(cont) {
-  if (!esAdmin()) { cont.innerHTML = '<div class="vacio">Solo los administradores pueden ver esta sección.</div>'; return; }
+  if (!esAdmin() && miRango() < 7) { cont.innerHTML = '<div class="vacio">Solo los mariscales y el Administrador Web pueden ver esta sección.</div>'; return; }
+  // Mariscal: igual que el Administrador Web, salvo que no borra ni suspende cuentas aprobadas de Comandante (6) para arriba,
+  // no toca cuentas de Mariscal o Administrador Web (ni la propia) y no da a mano esos rangos. La base lo vuelve a controlar.
+  const soyAdmin = esAdmin(), yoId = estado.perfil.id;
+  const intocable = p => !soyAdmin && (p.id === yoId || p.rango >= 7);
   let [perfiles, miembros, tropas] = await Promise.all([api.listarPerfiles(), api.listarMiembros(), api.listarTropas().catch(() => [])]);
   estado.ajustes = await api.obtenerAjustes();
   const vinculables = ordenarMiembros(miembros.filter(m => m.activo));
@@ -48,7 +52,8 @@ async function vistaUsuarios(cont) {
   const pedida = estado.params?.get('ver');
   let pestana = ['cuentas', 'pendientes', 'datos', 'rechazadas'].includes(pedida) ? pedida : (grupos().pendientes.length ? 'pendientes' : 'cuentas');
   let filtro = { texto: '', sinDiscord: estado.params?.get('filtro') === 'sindiscord', suspendidas: estado.params?.get('filtro') === 'suspendidas' };
-  const suspendible = p => p.id !== estado.perfil.id && p.rango < RANGO_ADMIN;
+  const suspendible = p => p.id !== yoId && p.rango < RANGO_ADMIN && (soyAdmin || p.rango < 6);
+  const borrable = p => p.id !== yoId && (soyAdmin || !aprobada(p) || p.rango < 6);
 
   cont.innerHTML = `
     <div class="usr-resumen" id="usr-resumen"></div>
@@ -84,7 +89,7 @@ async function vistaUsuarios(cont) {
   const opciones = p => {
     const m = p.miembro_id && miembros.find(x => x.id === p.miembro_id);
     const fijos = Object.entries(RANGOS).filter(([n]) => +n > 0)
-      .map(([n, t]) => `<option value="${n}" ${(!m || manual(p)) && +n === p.rango ? 'selected' : ''}>${n} · ${esc(t)}${m ? ' (a mano)' : ''}</option>`).join('');
+      .map(([n, t]) => `<option value="${n}" ${(!m || manual(p)) && +n === p.rango ? 'selected' : ''} ${!soyAdmin && +n >= 7 ? 'disabled' : ''}>${n} · ${esc(t)}${m ? ' (a mano)' : ''}</option>`).join('');
     if (!m) return fijos;
     const auto = rangoWebDe(m.grado, m.elite);
     return `<option value="auto" ${manual(p) ? '' : 'selected'}>Automático · ${esc(nombreRango(auto))}</option>` + fijos;
@@ -115,7 +120,8 @@ async function vistaUsuarios(cont) {
           <li>El <strong>rango militar</strong> que cambies acá es el de su ficha en Miembros de la legión.</li>
           <li><strong>Suspender</strong> le saca a la cuenta el acceso a todo el panel: al entrar le aparece que su cuenta está suspendida. Su miembro sigue en la legión y en las planillas. Con <strong>Reactivar</strong> vuelve a entrar como antes.</li>
           <li>Las cuentas que dicen <strong>Falta vincular Discord</strong> son de antes del cambio: la próxima vez que entren, el panel les pide vincularlo y recién ahí se borra su mail.</li>
-          <li>Borrar una cuenta no borra al miembro de la legión: queda sin cuenta.</li>
+          <li>Borrar una cuenta solo le saca el acceso al panel: el miembro de la legión no se borra, queda sin cuenta.</li>
+          ${soyAdmin ? '' : '<li>Como <strong>Mariscal</strong> podés aprobar, rechazar, vincular y cambiar rangos, pero no borrar ni suspender cuentas de Comandante para arriba, ni cambiar cuentas de Mariscal o Administrador Web (tampoco la tuya). Eso lo hace el Administrador Web.</li>'}
         </ul>
       </details>`;
     $('#usr-buscar', c).oninput = ev => { filtro.texto = ev.target.value; pintarCuentas(); };
@@ -137,14 +143,14 @@ async function vistaUsuarios(cont) {
     $('#usr-sin-resultados').hidden = !!lista.length;
     $('#cuerpo-usuarios').innerHTML = lista.map(p => `<tr class="${p.suspendida ? 'usr-suspendida' : ''}">
       <td>${celdaCuenta(p, p.id === estado.perfil.id)}${p.suspendida ? `<span class="etiqueta usr-etq-susp" title="${p.suspendida_en ? 'Desde el ' + esc(fechaLarga(p.suspendida_en)) : ''}">⛔ Suspendida</span>` : ''}</td>
-      <td><select class="entrada" style="height:32px;max-width:220px" data-rango="${p.id}">${opciones(p)}</select></td>
-      <td>${p.miembro_id ? `<select class="entrada" style="height:32px;max-width:110px" data-grado="${p.id}">${opcionesGrado(p)}</select>` : '<span class="tenue">—</span>'}</td>
-      <td><select class="entrada" style="height:32px;max-width:240px" data-miembro="${p.id}">${opcionesMiembro(p)}</select></td>
+      <td><select class="entrada" style="height:32px;max-width:220px" data-rango="${p.id}" ${intocable(p) ? 'disabled' : ''}>${opciones(p)}</select></td>
+      <td>${p.miembro_id ? `<select class="entrada" style="height:32px;max-width:110px" data-grado="${p.id}" ${intocable(p) ? 'disabled' : ''}>${opcionesGrado(p)}</select>` : '<span class="tenue">—</span>'}</td>
+      <td><select class="entrada" style="height:32px;max-width:240px" data-miembro="${p.id}" ${intocable(p) ? 'disabled' : ''}>${opcionesMiembro(p)}</select></td>
       <td style="color:var(--texto-2)" title="${esc(fechaLarga(p.creado_en))}">${p.creado_en ? new Date(p.creado_en).toLocaleDateString('es-AR') : ''}</td>
       <td class="usr-acciones">${suspendible(p) ? (p.suspendida
           ? `<button class="btn chico" data-suspender="${p.id}" data-valor="0" title="Devolverle el acceso al panel">Reactivar</button>`
           : `<button class="btn chico" data-suspender="${p.id}" data-valor="1" title="Sacarle el acceso a todo el panel">Suspender</button>`) : ''}
-        ${p.id === estado.perfil.id ? '' : `<button class="btn chico peligro" data-borrar-cuenta="${p.id}" title="Borrar la cuenta">Borrar</button>`}</td></tr>`).join('');
+        ${!borrable(p) ? '' : `<button class="btn chico peligro" data-borrar-cuenta="${p.id}" title="Borrar la cuenta">Borrar</button>`}</td></tr>`).join('');
   }
   async function cambioEnTabla(sel) {
     if (sel.dataset.miembro) {

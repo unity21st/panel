@@ -1,4 +1,4 @@
-/* Panel de control 21st — Logs del panel (Comandante en adelante)
+/* Panel de control 21st — Logs del panel (dentro del Panel de administrador, Mariscal en adelante)
    Lo arma la base sola (trigger anotar_log): actividades, miembros, calendario, inactividades, cuentas, anuncios y reglamento. */
 
 const COLOR_SECCION_LOG = { Actividades: '#c026d3', Miembros: '#5b9cf5', Calendario: '#3cc9a0', Inactividades: '#a78bfa',

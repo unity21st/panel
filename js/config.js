@@ -211,6 +211,8 @@ const SECCIONES = [
   { id: 'inactividades', titulo: 'Inactividades',                    icono: '☾', grupo: 'Comandancia',  rangoMinimo: 6 },
   { id: 'oficiales',    titulo: 'Actividad Oficiales y Comandantes', icono: '★', grupo: 'Comandancia',  rangoMinimo: 6 },
   { id: 'revision',     titulo: 'Revisión de actividad',             icono: '◎', grupo: 'Comandancia',  rangoMinimo: 6 },
-  { id: 'logs',         titulo: 'Logs',                              icono: '☷', grupo: 'Comandancia',  rangoMinimo: 6 },
-  { id: 'usuarios',     titulo: 'Usuarios y rangos',                 icono: '⚙', grupo: 'Comandancia',  rangoMinimo: 8 },
+  { id: 'admin',        titulo: 'Panel de administrador',            icono: '⚙', grupo: 'Comandancia',  rangoMinimo: 7 },
+  // Pestañas del Panel de administrador (no van sueltas en el menú)
+  { id: 'usuarios',     titulo: 'Panel de administrador · Usuarios y rangos', icono: '⚙', grupo: 'Comandancia', rangoMinimo: 7, enMenu: false, padre: 'admin' },
+  { id: 'logs',         titulo: 'Panel de administrador · Logs',     icono: '☷', grupo: 'Comandancia',  rangoMinimo: 7, enMenu: false, padre: 'admin' },
 ];

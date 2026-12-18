@@ -26,6 +26,7 @@ const ICONOS_MENU = {
   oficiales:    '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/>',
   revision:     '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/>',
   logs:         '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="3"/>',
+  admin:        '<path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.3-7.5 9.5-4.4-1.2-7.5-5.1-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
   usuarios:     '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
 };
 const iconoMenu = (id, simbolo) => ICONOS_MENU[id]
@@ -363,14 +364,14 @@ async function entrarApp(perfil) {
   pintarMenu();
   navegar();
   actualizarPendientes();
-  if (esAdmin() && !estado.subPendientes && !MODO_DEMO) estado.subPendientes = api.suscribir('perfiles', () => actualizarPendientes());
+  if ((esAdmin() || miRango() >= 7) && !estado.subPendientes && !MODO_DEMO) estado.subPendientes = api.suscribir('perfiles', () => actualizarPendientes());
 }
 
 async function actualizarPendientes() {
-  if (!esAdmin()) return;
+  if (!esAdmin() && miRango() < 7) return;
   try {
     const n = (await api.listarPerfiles()).filter(p => p.estado === 'pendiente').length;
-    const a = $('.menu-item[data-id="usuarios"]');
+    const a = $('.menu-item[data-id="admin"]');
     if (!a) return;
     a.querySelector('.menu-contador')?.remove();
     if (n) a.insertAdjacentHTML('beforeend', `<span class="menu-contador" title="${n} cuenta${n === 1 ? '' : 's'} pendiente${n === 1 ? '' : 's'} de aprobación">${n}</span>`);
@@ -430,7 +431,7 @@ function navegar() {
   estado.seccion = sec.id;
   estado.limpiezas.forEach(f => { try { f(); } catch {} });
   estado.limpiezas = [];
-  $$('.menu-item').forEach(a => a.classList.toggle('activo', a.dataset.id === sec.id));
+  $$('.menu-item').forEach(a => a.classList.toggle('activo', a.dataset.id === (sec.padre || sec.id)));
   $('#titulo-seccion').textContent = sec.titulo;
   document.title = `${sec.titulo} · ${NOMBRE_SITIO}`;
   $('#app').classList.remove('menu-abierto');
@@ -447,7 +448,7 @@ function navegar() {
   zona.replaceChildren(cont);
   zona.scrollTop = 0;
 
-  const vistas = { inicio: vistaInicio, actividad: vistaActividad, perfil: vistaPerfil, reglamento: vistaReglamento, calendario: vistaCalendario, miembros: vistaMiembros, usuarios: vistaUsuarios, foro: vistaForo, inactividad: vistaInactividad, inactividades: vistaInactividadesCmd, ascensos: vistaAscensos, revision: vistaRevision, nombres: vistaNombres, escalafon: vistaEscalafon, anuncios: vistaAnuncios, debrief: vistaDebrief, anuncios_cmd: vistaAnunciosCmd, logs: vistaLogs };
+  const vistas = { inicio: vistaInicio, actividad: vistaActividad, perfil: vistaPerfil, reglamento: vistaReglamento, calendario: vistaCalendario, miembros: vistaMiembros, usuarios: c => vistaPanelAdmin(c, 'usuarios'), admin: c => vistaPanelAdmin(c), foro: vistaForo, inactividad: vistaInactividad, inactividades: vistaInactividadesCmd, ascensos: vistaAscensos, revision: vistaRevision, nombres: vistaNombres, escalafon: vistaEscalafon, anuncios: vistaAnuncios, debrief: vistaDebrief, anuncios_cmd: vistaAnunciosCmd, logs: c => vistaPanelAdmin(c, 'logs') };
   const vista = CATEGORIAS[sec.id] ? () => vistaRegistro(sec.id, cont) : vistas[sec.id];
   Promise.resolve(vista(cont)).catch(e => {
     if (!cont.isConnected) return;   // era una página que ya se dejó: su error no importa

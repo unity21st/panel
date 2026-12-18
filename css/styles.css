@@ -1847,3 +1847,7 @@ tr.asc-en li a { overflow-wrap: anywhere; font-size: 12.5px; }
 .foro-responder-pie { flex-wrap: wrap; }
 .foro-firma span { white-space: nowrap; }
 .foro-firma select { max-width: 100%; min-width: 0; }
+
+/* Panel de administrador */
+.admin-cab { margin-bottom: 12px; }
+.admin-pestanas { margin-bottom: 16px; }
